@@ -65,5 +65,12 @@ const appMenuItems = <MenuItems>[
     icon: Icons.accessible_rounded
   ),
 
+  MenuItems(
+    title: 'InfiniteScroll y Pull', 
+    subTitle: 'Listas infinitas y pull to resfrest', 
+    link: '/infinite', 
+    icon: Icons.list_alt_rounded
+  ),
+
 
 ];

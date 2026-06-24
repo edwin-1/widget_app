@@ -53,5 +53,11 @@ final appRouter = GoRouter(
       name: AppToturialScreen.name,
       builder: (context, state) => AppToturialScreen(),
     ),
+
+    GoRoute(
+      path: '/infinite',
+      name: InfiniteScrollScreen.name,
+      builder: (context, state) => InfiniteScrollScreen(),
+    ),
   ],
 );
