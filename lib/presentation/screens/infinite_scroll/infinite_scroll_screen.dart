@@ -1,3 +1,4 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,9 +23,11 @@ class _InfiniteScrollScreenState extends State<InfiniteScrollScreen> {
   void initState() {
     super.initState();
 
-    if( (scrollController.position.pixels + 500) >= scrollController.position.maxScrollExtent ){
-      loadNextPage();
-    }
+    scrollController.addListener(() {
+      if( (scrollController.position.pixels + 500) >= scrollController.position.maxScrollExtent ){
+        loadNextPage();
+      }
+    });
   }
 
   @override
@@ -46,8 +49,35 @@ class _InfiniteScrollScreenState extends State<InfiniteScrollScreen> {
     isLoading = false;
 
     //TODO: revisar si esta montado el componente / widget
-    if(isMounted) return;
+    if(!isMounted) return;
     setState(() {});
+    moveScrollToBottom();
+  }
+
+  Future<void> onRefresh() async{
+    isLoading = true;
+    setState(() {});
+
+    await Future.delayed(Duration(seconds: 3));
+    if(!isMounted) return;
+
+    final lastIds = imageIds.last;
+    isLoading = false;
+    imageIds.clear();
+    imageIds.add(lastIds + 1);
+    addFiveImages();
+
+    setState(() {});
+  }
+
+  void moveScrollToBottom(){
+    if(scrollController.position.pixels + 150 <= scrollController.position.maxScrollExtent) return;
+
+    scrollController.animateTo(
+      scrollController.position.pixels + 120, 
+      duration: const Duration(microseconds: 300), 
+      curve: Curves.fastOutSlowIn
+    );
   }
 
   void addFiveImages(){
@@ -66,24 +96,35 @@ class _InfiniteScrollScreenState extends State<InfiniteScrollScreen> {
         context: context,
         removeTop: true,
         removeBottom: true,
-        child: ListView.builder(
-          controller: scrollController,
-          itemCount: imageIds.length,
-          itemBuilder: (context, index){
-            return FadeInImage(
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: 300,
-              placeholder: const AssetImage('assets/images/jar-loading.gif'), 
-              image: NetworkImage('https://picsum.photos/id/${imageIds[index]}/500/300')
-            );
-          }
+        child: RefreshIndicator(
+          onRefresh: onRefresh,
+          edgeOffset: 10,
+          strokeWidth: 2,
+          child: ListView.builder(
+            controller: scrollController,
+            itemCount: imageIds.length,
+            itemBuilder: (context, index){
+              return FadeInImage(
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: 300,
+                placeholder: const AssetImage('assets/images/jar-loading.gif'), 
+                image: NetworkImage('https://picsum.photos/id/${imageIds[index]}/500/300')
+              );
+            }
+          ),
         ),
       ),
 
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.pop(),
-        child: Icon(Icons.arrow_back_ios_new_outlined),
+        //child: Icon(Icons.arrow_back_ios_new_outlined),
+        child: isLoading 
+        ? SpinPerfect(
+          infinite: true,
+          child: Icon(Icons.refresh_rounded)
+        )
+        : FadeIn(child: const Icon(Icons.arrow_back_ios_new_outlined)),
       ),
     );
   }

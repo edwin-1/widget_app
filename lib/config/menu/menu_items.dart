@@ -72,5 +72,19 @@ const appMenuItems = <MenuItems>[
     icon: Icons.list_alt_rounded
   ),
 
+  MenuItems(
+    title: 'Counter', 
+    subTitle: 'contador de numeros', 
+    link: '/counter', 
+    icon: Icons.add,
+  ),
+
+  MenuItems(
+    title: 'Tema colores', 
+    subTitle: 'Tema para cambiar colores', 
+    link: '/theme-screen', 
+    icon: Icons.color_lens_outlined,
+  ),
+
 
 ];
